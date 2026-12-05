@@ -8,6 +8,7 @@ import {
     cancelarReserva, 
     type Reserva 
 } from './services/reservaService';
+import { clearDemoSession, isDemoMode } from './services/demoService';
 import CalendarView from './components/CalendarView';
 import { 
     Calendar as CalendarIcon, 
@@ -192,9 +193,12 @@ function App() {
     };
 
     const handleLogout = () => {
+        clearDemoSession();
         localStorage.removeItem('token');
         navigate('/login');
     };
+
+    const demoModeActive = isDemoMode();
 
     // Mapeo para react-big-calendar
     const eventos = reservas.map((r) => ({
@@ -284,6 +288,23 @@ function App() {
             {/* COLUMNA PRINCIPAL */}
             <div className="flex-1 flex flex-col min-w-0">
                 
+                {/* BANNER SUTIL DE MODO DEMO */}
+                {demoModeActive && (
+                    <div className="bg-blue-50 border-b border-blue-200 px-4 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between text-xs text-blue-800">
+                        <div className="flex items-center gap-2 font-medium">
+                            <span className="inline-block w-2 h-2 rounded-full bg-[#2563EB]" />
+                            <span>Demo Mode (Preview Data)</span>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={handleLogout}
+                            className="font-medium text-[#2563EB] hover:text-blue-800 transition-colors"
+                        >
+                            Salir de Demo
+                        </button>
+                    </div>
+                )}
+
                 {/* 1. BARRA SUPERIOR COMPACTA (NAVBAR) */}
                 <header className="sticky top-0 z-30 h-14 w-full border-b border-[#E2E8F0] bg-white">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between">

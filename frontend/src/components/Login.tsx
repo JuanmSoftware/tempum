@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { login, register } from '../services/authService';
+import { activateDemoSession, clearDemoSession, isNetworkOrCorsError } from '../services/demoService';
 import { Mail, Lock, CalendarDays, Loader2, AlertCircle, User, Shield } from 'lucide-react';
 
 /**
@@ -18,6 +19,12 @@ const Login = () => {
 
     const navigate = useNavigate();
 
+    const handleDemoLogin = () => {
+        const demoToken = activateDemoSession();
+        localStorage.setItem('token', demoToken);
+        navigate('/');
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
@@ -32,12 +39,19 @@ const Login = () => {
             // Iniciar sesión automáticamente después de registrarse o iniciar sesión directamente
             const token = await login({ email, password });
 
+            // Limpiamos cualquier sesión demo previa si el backend respondió correctamente
+            clearDemoSession();
+
             // 1. Guardamos el token en localStorage con la clave "token"
             localStorage.setItem('token', token);
 
             // 2. Redirigimos al usuario a la página de inicio protegida
             navigate('/');
         } catch (err: any) {
+            if (isNetworkOrCorsError(err)) {
+                handleDemoLogin();
+                return;
+            }
             setError(err.message || 'Ocurrió un error inesperado.');
         } finally {
             setLoading(false);
@@ -180,6 +194,16 @@ const Login = () => {
                         ) : (
                             isRegister ? 'Crear Cuenta' : 'Iniciar Sesión'
                         )}
+                    </button>
+
+                    {/* Botón secundario para Demo Interactiva */}
+                    <button
+                        type="button"
+                        onClick={handleDemoLogin}
+                        disabled={loading}
+                        className="w-full flex justify-center items-center py-2.5 px-4 rounded-lg text-sm font-medium text-[#0F172A] bg-white hover:bg-slate-50 border border-[#E2E8F0] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    >
+                        Explorar Demo Interactiva
                     </button>
                 </form>
 

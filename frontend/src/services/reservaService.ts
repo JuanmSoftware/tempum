@@ -9,6 +9,14 @@ export interface Reserva {
 }
 
 import { API_BASE_URL } from './apiConfig';
+import {
+    isDemoMode,
+    getDemoReservas,
+    createDemoReserva,
+    deleteDemoReserva,
+    confirmDemoReserva,
+    cancelDemoReserva
+} from './demoService';
 
 const API_URL = `${API_BASE_URL}/reservas`;
 
@@ -28,6 +36,10 @@ const getAuthHeaders = (): HeadersInit => {
 
 // Función para obtener todas las reservas
 export const getReservas = async (): Promise<Reserva[]> => {
+    if (isDemoMode()) {
+        return getDemoReservas();
+    }
+
     const response = await fetch(API_URL, {
         headers: getAuthHeaders()
     });
@@ -45,6 +57,11 @@ export const getReservas = async (): Promise<Reserva[]> => {
 
 // Función para crear una nueva reserva
 export const crearReserva = async (reserva: Reserva): Promise<void> => {
+    if (isDemoMode()) {
+        createDemoReserva(reserva);
+        return;
+    }
+
     const response = await fetch(API_URL, {
         method: 'POST',
         headers: getAuthHeaders(),
@@ -61,6 +78,11 @@ export const crearReserva = async (reserva: Reserva): Promise<void> => {
 
 // Función para eliminar una reserva
 export const eliminarReserva = async (id: number): Promise<void> => {
+    if (isDemoMode()) {
+        deleteDemoReserva(id);
+        return;
+    }
+
     const response = await fetch(`${API_URL}/${id}`, {
         method: 'DELETE',
         headers: getAuthHeaders()
@@ -74,6 +96,10 @@ export const eliminarReserva = async (id: number): Promise<void> => {
 
 // Función para confirmar una reserva
 export const confirmarReserva = async (id: number): Promise<any> => {
+    if (isDemoMode()) {
+        return confirmDemoReserva(id);
+    }
+
     const response = await fetch(`${API_URL}/${id}/confirmar`, {
         method: 'PATCH',
         headers: getAuthHeaders()
@@ -89,6 +115,10 @@ export const confirmarReserva = async (id: number): Promise<any> => {
 
 // Función para cancelar una reserva con un motivo opcional
 export const cancelarReserva = async (id: number, motivo?: string): Promise<any> => {
+    if (isDemoMode()) {
+        return cancelDemoReserva(id, motivo);
+    }
+
     const url = motivo 
         ? `${API_URL}/${id}/cancelar?motivo=${encodeURIComponent(motivo)}` 
         : `${API_URL}/${id}/cancelar`;
