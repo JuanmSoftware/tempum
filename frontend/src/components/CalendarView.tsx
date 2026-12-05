@@ -28,7 +28,7 @@ function CalendarView({ events, onSelectEvent }: Props) {
     const [currentView, setCurrentView] = useState<View>("month");
 
     return (
-        <div className="h-[520px] w-full text-slate-700">
+        <div className="h-[580px] w-full text-slate-900 tabular-nums">
             <Calendar
                 localizer={localizer}
                 events={events}
@@ -50,40 +50,44 @@ function CalendarView({ events, onSelectEvent }: Props) {
                     month: "Mes",
                     week: "Semana",
                     day: "Día",
-                    showMore: (total: number) => `+ Ver ${total} más`
+                    showMore: (total: number) => `+${total} más`
                 }}
                 eventPropGetter={(event: any) => {
-                    // Configuración por defecto (Azul suave)
-                    let backgroundColor = 'rgba(59, 130, 246, 0.1)';
-                    let borderLeft = '4px solid #2563eb';
-                    let color = '#93c5fd'; // Brighter text for dark theme
+                    // Configuración por defecto (Royal Blue pastel)
+                    let backgroundColor = '#eff6ff';
+                    let borderColor = '#bfdbfe';
+                    let borderLeft = '3px solid #2563eb';
+                    let color = '#1d4ed8';
 
                     if (event.estado === 'PENDIENTE') {
-                        backgroundColor = 'rgba(245, 158, 11, 0.15)'; // Amber 500 c/ opacidad
-                        borderLeft = '4px solid #d97706'; // Amber 600
-                        color = '#fbbf24'; // Amber 400 (bright text)
+                        backgroundColor = '#fffbeb';
+                        borderColor = '#fde68a';
+                        borderLeft = '3px solid #d97706';
+                        color = '#b45309';
                     }
                     if (event.estado === 'CONFIRMADA') {
-                        backgroundColor = 'rgba(16, 185, 129, 0.15)'; // Emerald 500 c/ opacidad
-                        borderLeft = '4px solid #059669'; // Emerald 600
-                        color = '#34d399'; // Emerald 400 (bright text)
+                        backgroundColor = '#ecfdf5';
+                        borderColor = '#a7f3d0';
+                        borderLeft = '3px solid #059669';
+                        color = '#047857';
                     }
                     if (event.estado === 'CANCELADA') {
-                        backgroundColor = 'rgba(239, 68, 68, 0.15)'; // Red 500 c/ opacidad
-                        borderLeft = '4px solid #dc2626'; // Red 600
-                        color = '#f87171'; // Red 400 (bright text)
+                        backgroundColor = '#fff1f2';
+                        borderColor = '#fecdd3';
+                        borderLeft = '3px solid #e11d48';
+                        color = '#be123c';
                     }
 
                     return {
                         style: {
                             backgroundColor,
+                            borderTop: `1px solid ${borderColor}`,
+                            borderRight: `1px solid ${borderColor}`,
+                            borderBottom: `1px solid ${borderColor}`,
                             borderLeft,
                             color,
-                            borderTop: 'none',
-                            borderRight: 'none',
-                            borderBottom: 'none',
-                            borderRadius: '4px',
-                            padding: '6px 10px',
+                            borderRadius: '6px',
+                            padding: '3px 8px',
                             display: 'block'
                         }
                     };
@@ -91,7 +95,7 @@ function CalendarView({ events, onSelectEvent }: Props) {
                 components={{
                     event: ({ event }: any) => (
                         <div className="flex flex-col h-full justify-center">
-                            <span className="font-bold truncate text-[11px] sm:text-xs">
+                            <span className="font-medium truncate text-xs leading-tight">
                                 {event.title}
                             </span>
                         </div>

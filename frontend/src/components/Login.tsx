@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { login, register } from '../services/authService';
-import { Mail, Lock, LogIn, Loader2, AlertCircle, User, Shield } from 'lucide-react';
+import { Mail, Lock, CalendarDays, Loader2, AlertCircle, User, Shield } from 'lucide-react';
 
 /**
  * Página de Login 
@@ -45,35 +45,38 @@ const Login = () => {
     };
 
     return (
-        <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-slate-50 via-slate-100 to-blue-50/30 px-4 py-12">
-            {/* Decoraciones de fondo modernas (Glows) */}
-            <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-blue-400/10 rounded-full blur-3xl pointer-events-none"></div>
-            <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-indigo-400/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="min-h-screen w-full flex flex-col justify-center items-center bg-[#F8FAFC] px-4 py-12">
+            {/* Brand Header */}
+            <div className="flex items-center gap-2.5 mb-8">
+                <div className="w-9 h-9 rounded-lg bg-[#2563EB] flex items-center justify-center text-white shadow-xs">
+                    <CalendarDays className="w-5 h-5" />
+                </div>
+                <span className="text-xl font-semibold tracking-tight text-[#0F172A]">
+                    Tempum
+                </span>
+            </div>
 
-            {/* Contenedor tipo Card principal */}
-            <div className="relative w-full max-w-md bg-white border border-slate-100 rounded-2xl shadow-xl shadow-slate-200/50 p-8 sm:p-10 transition-all duration-300 hover:shadow-2xl hover:shadow-slate-200/60">
-
-                {/* Cabecera / Identidad visual */}
-                <div className="text-center mb-8">
-                    <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20 mb-4">
-                        <LogIn className="w-7 h-7" />
-                    </div>
-                    <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 mb-1.5">
-                        Tempum
+            {/* Minimalist Auth Card */}
+            <div className="w-full max-w-[400px] bg-white border border-[#E2E8F0] rounded-xl shadow-xs p-7 sm:p-8">
+                <div className="mb-6">
+                    <h1 className="text-xl font-semibold tracking-tight text-[#0F172A]">
+                        {isRegister ? 'Crear una cuenta' : 'Inicia sesión en Tempum'}
                     </h1>
-                    <p className="text-sm font-medium text-slate-500">
-                        {isRegister ? 'Crea una cuenta para comenzar' : 'Inicia sesión para gestionar tus reservas'}
+                    <p className="text-sm text-[#64748B] mt-1">
+                        {isRegister
+                            ? 'Completa tus datos para comenzar a agendar.'
+                            : 'Ingresa tus credenciales para acceder a tu panel.'}
                     </p>
                 </div>
 
                 {/* Formulario */}
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form onSubmit={handleSubmit} className="space-y-4">
                     {/* Alerta de Error */}
                     {error && (
-                        <div className="flex items-start gap-3 bg-red-50 border border-red-100 text-red-700 p-4 rounded-xl text-sm animate-shake">
-                            <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+                        <div className="flex items-start gap-2.5 bg-rose-50 border border-rose-200 text-rose-700 p-3.5 rounded-lg text-sm">
+                            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                             <div>
-                                <span className="font-semibold">Error: </span>
+                                <span className="font-medium">Error: </span>
                                 {error}
                             </div>
                         </div>
@@ -81,20 +84,20 @@ const Login = () => {
 
                     {/* Campo de Nombre (solo en registro) */}
                     {isRegister && (
-                        <div className="space-y-2">
-                            <label className="text-sm font-semibold text-slate-700 block">
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-medium text-[#0F172A] block">
                                 Nombre completo
                             </label>
-                            <div className="relative rounded-lg shadow-sm">
+                            <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <User className="h-5 w-5 text-slate-400" />
+                                    <User className="h-4 w-4 text-[#64748B]" />
                                 </div>
                                 <input
                                     type="text"
                                     required
                                     value={nombre}
                                     onChange={(e) => setNombre(e.target.value)}
-                                    className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm"
+                                    className="block w-full pl-9 pr-3 py-2 bg-white border border-[#E2E8F0] rounded-lg text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-[#2563EB] transition-colors"
                                     placeholder="Tu nombre completo"
                                 />
                             </div>
@@ -102,40 +105,40 @@ const Login = () => {
                     )}
 
                     {/* Campo de Correo Electrónico */}
-                    <div className="space-y-2">
-                        <label className="text-sm font-semibold text-slate-700 block">
+                    <div className="space-y-1.5">
+                        <label className="text-xs font-medium text-[#0F172A] block">
                             Correo electrónico
                         </label>
-                        <div className="relative rounded-lg shadow-sm">
+                        <div className="relative">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <Mail className="h-5 w-5 text-slate-400" />
+                                <Mail className="h-4 w-4 text-[#64748B]" />
                             </div>
                             <input
                                 type="email"
                                 required
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm"
-                                placeholder="ejemplo@tempum.com"
+                                className="block w-full pl-9 pr-3 py-2 bg-white border border-[#E2E8F0] rounded-lg text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-[#2563EB] transition-colors"
+                                placeholder="nombre@empresa.com"
                             />
                         </div>
                     </div>
 
                     {/* Campo de Contraseña */}
-                    <div className="space-y-2">
-                        <label className="text-sm font-semibold text-slate-700 block">
+                    <div className="space-y-1.5">
+                        <label className="text-xs font-medium text-[#0F172A] block">
                             Contraseña
                         </label>
-                        <div className="relative rounded-lg shadow-sm">
+                        <div className="relative">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <Lock className="h-5 w-5 text-slate-400" />
+                                <Lock className="h-4 w-4 text-[#64748B]" />
                             </div>
                             <input
                                 type="password"
                                 required
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm"
+                                className="block w-full pl-9 pr-3 py-2 bg-white border border-[#E2E8F0] rounded-lg text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-[#2563EB] transition-colors"
                                 placeholder="••••••••"
                             />
                         </div>
@@ -143,18 +146,18 @@ const Login = () => {
 
                     {/* Campo de Rol (solo en registro) */}
                     {isRegister && (
-                        <div className="space-y-2">
-                            <label className="text-sm font-semibold text-slate-700 block">
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-medium text-[#0F172A] block">
                                 Rol
                             </label>
-                            <div className="relative rounded-lg shadow-sm">
+                            <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <Shield className="h-5 w-5 text-slate-400" />
+                                    <Shield className="h-4 w-4 text-[#64748B]" />
                                 </div>
                                 <select
                                     value={rol}
                                     onChange={(e) => setRol(e.target.value)}
-                                    className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm bg-white"
+                                    className="block w-full pl-9 pr-3 py-2 bg-white border border-[#E2E8F0] rounded-lg text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-[#2563EB] transition-colors"
                                 >
                                     <option value="USER">Usuario (Cliente)</option>
                                     <option value="ADMIN">Administrador</option>
@@ -167,11 +170,11 @@ const Login = () => {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full relative flex justify-center items-center py-3 px-4 border border-transparent rounded-xl text-sm font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-md shadow-blue-500/10 active:scale-[0.98]"
+                        className="w-full mt-2 flex justify-center items-center py-2.5 px-4 rounded-lg text-sm font-medium text-white bg-[#2563EB] hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#2563EB] disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-xs"
                     >
                         {loading ? (
                             <>
-                                <Loader2 className="animate-spin -ml-1 mr-2 h-5 w-5" />
+                                <Loader2 className="animate-spin -ml-1 mr-2 h-4 w-4" />
                                 {isRegister ? 'Registrando usuario...' : 'Validando credenciales...'}
                             </>
                         ) : (
@@ -181,19 +184,23 @@ const Login = () => {
                 </form>
 
                 {/* Enlace para alternar entre Login y Registro */}
-                <div className="mt-6 text-center">
+                <div className="mt-6 pt-5 border-t border-[#E2E8F0] text-center">
                     <button
                         type="button"
                         onClick={() => {
                             setIsRegister(!isRegister);
                             setError('');
                         }}
-                        className="text-sm font-semibold text-blue-600 hover:text-indigo-600 hover:underline transition-colors"
+                        className="text-sm font-medium text-[#2563EB] hover:text-blue-700 transition-colors"
                     >
-                        {isRegister ? '¿Ya tienes cuenta? Inicia sesión aquí' : '¿No tienes cuenta? Regístrate aquí'}
+                        {isRegister ? '¿Ya tienes cuenta? Inicia sesión' : '¿No tienes cuenta? Regístrate'}
                     </button>
                 </div>
             </div>
+
+            <p className="mt-6 text-xs text-[#64748B]">
+                Tempum Scheduling Platform
+            </p>
         </div>
     );
 };

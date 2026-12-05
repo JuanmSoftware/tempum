@@ -21,7 +21,9 @@ import {
     User, 
     Briefcase, 
     AlertCircle, 
-    Info, 
+    ListFilter,
+    TrendingUp,
+    Shield,
     Loader2 
 } from 'lucide-react';
 
@@ -208,236 +210,367 @@ function App() {
     const totalReservas = reservas.length;
     const confirmadasCount = reservas.filter(r => r.estado === 'CONFIRMADA').length;
     const pendientesCount = reservas.filter(r => r.estado === 'PENDIENTE').length;
+    const canceladasCount = reservas.filter(r => r.estado === 'CANCELADA').length;
+
+    const getStatusBadgeClasses = (estado?: string) => {
+        if (estado === 'CONFIRMADA') {
+            return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+        }
+        if (estado === 'CANCELADA') {
+            return 'bg-rose-50 text-rose-700 border border-rose-200';
+        }
+        return 'bg-amber-50 text-amber-700 border border-amber-200';
+    };
 
     return (
-        <div className="min-h-screen text-slate-100 flex flex-col font-sans">
+        <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex font-sans">
             
-            {/* 1. BARRA SUPERIOR (NAVBAR) */}
-            <header className="sticky top-0 z-40 w-full border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-md">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
-                            <CalendarDays className="w-5 h-5" />
+            {/* SIDEBAR IZQUIERDO MINIMALISTA */}
+            <aside className="hidden lg:flex lg:w-60 lg:flex-col bg-white border-r border-[#E2E8F0] shrink-0 sticky top-0 h-screen">
+                <div className="h-14 px-5 border-b border-[#E2E8F0] flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-[#2563EB] flex items-center justify-center text-white shadow-xs">
+                        <CalendarDays className="w-4 h-4" />
+                    </div>
+                    <span className="text-base font-semibold tracking-tight text-[#0F172A]">
+                        Tempum
+                    </span>
+                </div>
+
+                <nav className="flex-1 p-3 space-y-1">
+                    <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                        Gestión
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm bg-slate-100 text-slate-900 font-medium transition-colors"
+                    >
+                        <CalendarDays className="w-4 h-4 text-[#2563EB]" />
+                        <span>Calendario y Citas</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setError('');
+                            setIsCreateModalOpen(true);
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-[#64748B] hover:bg-slate-50 hover:text-[#0F172A] font-medium transition-colors"
+                    >
+                        <Plus className="w-4 h-4" />
+                        <span>Nueva Reserva</span>
+                    </button>
+                </nav>
+
+                <div className="p-3 border-t border-[#E2E8F0] space-y-2">
+                    <div className="px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            <Shield className="w-4 h-4 text-[#64748B]" />
+                            <span className="text-xs font-medium text-[#64748B]">Rol</span>
                         </div>
-                        <span className="text-xl font-black tracking-tight bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-                            Tempum
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white border border-[#E2E8F0] text-[#0F172A]">
+                            {userRole}
                         </span>
                     </div>
-                    
-                    <div className="flex items-center gap-3">
-                        <button
-                            onClick={() => {
-                                setError('');
-                                setIsCreateModalOpen(true);
-                            }}
-                            className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-500/10 active:scale-[0.98] transition-all duration-200"
-                        >
-                            <Plus className="w-4 h-4" />
-                            <span>Nueva Reserva</span>
-                        </button>
-                        
-                        <button
-                            onClick={handleLogout}
-                            className="inline-flex items-center justify-center p-2.5 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-all"
-                            title="Cerrar sesión"
-                        >
-                            <LogOut className="w-5 h-5" />
-                        </button>
-                    </div>
+                    <button
+                        onClick={handleLogout}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-[#64748B] hover:text-rose-700 hover:bg-rose-50 font-medium transition-colors"
+                    >
+                        <LogOut className="w-4 h-4" />
+                        <span>Cerrar sesión</span>
+                    </button>
                 </div>
-            </header>
+            </aside>
 
-            {/* CONTENIDO PRINCIPAL */}
-            <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+            {/* COLUMNA PRINCIPAL */}
+            <div className="flex-1 flex flex-col min-w-0">
                 
-                {/* ALERTAS DE ESTADO */}
-                {successMessage && (
-                    <div className="bg-emerald-950/50 border border-emerald-800/50 text-emerald-300 p-4 rounded-xl flex items-center gap-3 shadow-md backdrop-blur-md animate-fade-in">
-                        <Check className="w-5 h-5 text-emerald-400 shrink-0" />
-                        <span className="text-sm font-medium">{successMessage}</span>
-                    </div>
-                )}
-
-                {error && (
-                    <div className="bg-red-950/50 border border-red-800/50 text-red-300 p-4 rounded-xl flex items-center justify-between gap-3 shadow-md backdrop-blur-md animate-fade-in">
+                {/* 1. BARRA SUPERIOR COMPACTA (NAVBAR) */}
+                <header className="sticky top-0 z-30 h-14 w-full border-b border-[#E2E8F0] bg-white">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                            <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />
-                            <span className="text-sm font-medium">{error}</span>
-                        </div>
-                        <button
-                            onClick={() => setError('')}
-                            className="text-red-400 hover:text-red-200 hover:bg-red-500/10 p-1 rounded-lg transition-all"
-                            title="Cerrar"
-                        >
-                            <X className="w-4 h-4" />
-                        </button>
-                    </div>
-                )}
-
-                {/* TARJETAS DE MÉTRICAS */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="bg-slate-900/40 p-5 rounded-2xl border border-slate-800/60 shadow-xl backdrop-blur-md flex items-center gap-4">
-                        <div className="p-3 bg-indigo-500/10 text-indigo-400 rounded-xl border border-indigo-500/20">
-                            <CalendarIcon className="w-6 h-6" />
-                        </div>
-                        <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Reservas</p>
-                            <h3 className="text-2xl font-black text-slate-100">{loading ? '...' : totalReservas}</h3>
-                        </div>
-                    </div>
-                    <div className="bg-slate-900/40 p-5 rounded-2xl border border-slate-800/60 shadow-xl backdrop-blur-md flex items-center gap-4">
-                        <div className="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl border border-emerald-500/20">
-                            <Check className="w-6 h-6" />
-                        </div>
-                        <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Confirmadas</p>
-                            <h3 className="text-2xl font-black text-slate-100">{loading ? '...' : confirmadasCount}</h3>
-                        </div>
-                    </div>
-                    <div className="bg-slate-900/40 p-5 rounded-2xl border border-slate-800/60 shadow-xl backdrop-blur-md flex items-center gap-4">
-                        <div className="p-3 bg-amber-500/10 text-amber-400 rounded-xl border border-amber-500/20">
-                            <Clock className="w-6 h-6" />
-                        </div>
-                        <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Pendientes</p>
-                            <h3 className="text-2xl font-black text-slate-100">{loading ? '...' : pendientesCount}</h3>
-                        </div>
-                    </div>
-                </div>
-
-                {/* FILA DEL CALENDARIO + LISTADO */}
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                    
-                    {/* CALENDARIO */}
-                    <div className="lg:col-span-3 bg-slate-900/30 p-6 rounded-3xl border border-slate-800/60 shadow-2xl backdrop-blur-md flex flex-col min-h-[600px]">
-                        <h2 className="text-lg font-bold text-slate-100 mb-4 flex items-center gap-2">
-                            <CalendarDays className="w-5 h-5 text-indigo-400" />
-                            <span>Calendario de Citas</span>
-                        </h2>
-
-                        {loading && reservas.length === 0 ? (
-                            <div className="flex-1 flex flex-col items-center justify-center py-20 space-y-4">
-                                <Loader2 className="w-10 h-10 text-indigo-400 animate-spin" />
-                                <p className="text-slate-400 text-sm font-medium">Cargando tus citas del mes...</p>
+                            <div className="lg:hidden flex items-center gap-2">
+                                <div className="w-8 h-8 rounded-lg bg-[#2563EB] flex items-center justify-center text-white shadow-xs">
+                                    <CalendarDays className="w-4 h-4" />
+                                </div>
+                                <span className="text-base font-semibold tracking-tight text-[#0F172A]">
+                                    Tempum
+                                </span>
                             </div>
-                        ) : (
-                            <div className="flex-1">
-                                <CalendarView
-                                    events={eventos}
-                                    onSelectEvent={(event) => setEventoSeleccionado(event)}
-                                />
+                            <div className="hidden lg:flex items-center gap-2">
+                                <h1 className="text-sm font-semibold text-[#0F172A]">
+                                    Panel de Reservas
+                                </h1>
+                                <span className="text-slate-300">/</span>
+                                <span className="text-sm text-[#64748B]">
+                                    Vista General
+                                </span>
                             </div>
-                        )}
-                    </div>
-
-                    {/* PANEL DE RESERVAS LATERAL */}
-                    <div className="bg-slate-900/30 p-6 rounded-3xl border border-slate-800/60 shadow-2xl backdrop-blur-md flex flex-col h-[655px]">
-                        <h2 className="text-lg font-bold text-slate-100 mb-4 flex items-center gap-2">
-                            <Info className="w-5 h-5 text-purple-400" />
-                            <span>Listado de Citas</span>
-                        </h2>
+                        </div>
                         
-                        <div className="flex-1 overflow-y-auto space-y-3 pr-1 scrollbar-thin scrollbar-thumb-slate-800">
-                            {loading && reservas.length === 0 ? (
-                                Array.from({ length: 4 }).map((_, i) => (
-                                    <div key={i} className="border border-slate-800/50 p-4 rounded-xl space-y-2 animate-pulse">
-                                        <div className="h-4 bg-slate-800 rounded w-2/3"></div>
-                                        <div className="h-3 bg-slate-800 rounded w-1/2"></div>
-                                        <div className="h-3 bg-slate-800 rounded w-1/3"></div>
-                                    </div>
-                                ))
-                            ) : reservas.length === 0 ? (
-                                <div className="h-full flex flex-col items-center justify-center text-center p-4">
-                                    <div className="w-16 h-16 rounded-full bg-slate-900/50 border border-slate-800/50 flex items-center justify-center text-slate-500 mb-4">
-                                        <CalendarIcon className="w-8 h-8" />
-                                    </div>
-                                    <h4 className="text-sm font-bold text-slate-300">Sin Reservas</h4>
-                                    <p className="text-xs text-slate-500 mt-1 max-w-[180px]">
-                                        Comienza creando una nueva cita con el botón superior.
+                        <div className="flex items-center gap-2.5">
+                            <button
+                                onClick={() => {
+                                    setError('');
+                                    setIsCreateModalOpen(true);
+                                }}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#2563EB] hover:bg-blue-700 text-white rounded-lg text-sm font-medium shadow-xs transition-colors"
+                            >
+                                <Plus className="w-4 h-4" />
+                                <span>Nueva Reserva</span>
+                            </button>
+                            
+                            <button
+                                onClick={handleLogout}
+                                className="lg:hidden inline-flex items-center justify-center p-2 text-[#64748B] hover:text-rose-700 hover:bg-rose-50 rounded-lg border border-[#E2E8F0] transition-colors"
+                                title="Cerrar sesión"
+                            >
+                                <LogOut className="w-4 h-4" />
+                            </button>
+                        </div>
+                    </div>
+                </header>
+
+                {/* CONTENIDO PRINCIPAL */}
+                <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+                    
+                    {/* ALERTAS DE ESTADO */}
+                    {successMessage && (
+                        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl flex items-center gap-3 shadow-xs animate-fade-in">
+                            <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <span className="text-sm font-medium">{successMessage}</span>
+                        </div>
+                    )}
+
+                    {error && (
+                        <div className="bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-xl flex items-center justify-between gap-3 shadow-xs animate-fade-in">
+                            <div className="flex items-center gap-3">
+                                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                                <span className="text-sm font-medium">{error}</span>
+                            </div>
+                            <button
+                                onClick={() => setError('')}
+                                className="text-rose-600 hover:text-rose-800 hover:bg-rose-100 p-1 rounded-md transition-colors"
+                                title="Cerrar"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        </div>
+                    )}
+
+                    {/* TARJETAS DE MÉTRICAS (KPI STATS ROW) */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between gap-3">
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-medium text-[#64748B]">Total Reservas</span>
+                                <div className="p-2 bg-slate-50 text-[#64748B] rounded-lg border border-[#E2E8F0]">
+                                    <CalendarIcon className="w-4 h-4" />
+                                </div>
+                            </div>
+                            <div className="flex items-baseline justify-between">
+                                <h3 className="text-2xl font-bold text-[#0F172A] tabular-nums tracking-tight">
+                                    {loading ? '—' : totalReservas}
+                                </h3>
+                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#64748B] bg-slate-50 border border-[#E2E8F0] px-2 py-0.5 rounded-full">
+                                    <TrendingUp className="w-3 h-3 text-[#2563EB]" />
+                                    Activas
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between gap-3">
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-medium text-[#64748B]">Confirmadas</span>
+                                <div className="p-2 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-200">
+                                    <Check className="w-4 h-4" />
+                                </div>
+                            </div>
+                            <div className="flex items-baseline justify-between">
+                                <h3 className="text-2xl font-bold text-[#0F172A] tabular-nums tracking-tight">
+                                    {loading ? '—' : confirmadasCount}
+                                </h3>
+                                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums">
+                                    {totalReservas > 0 ? `${Math.round((confirmadasCount / totalReservas) * 100)}%` : '0%'}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between gap-3">
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-medium text-[#64748B]">Pendientes</span>
+                                <div className="p-2 bg-amber-50 text-amber-700 rounded-lg border border-amber-200">
+                                    <Clock className="w-4 h-4" />
+                                </div>
+                            </div>
+                            <div className="flex items-baseline justify-between">
+                                <h3 className="text-2xl font-bold text-[#0F172A] tabular-nums tracking-tight">
+                                    {loading ? '—' : pendientesCount}
+                                </h3>
+                                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                                    Por revisar
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between gap-3">
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-medium text-[#64748B]">Canceladas</span>
+                                <div className="p-2 bg-rose-50 text-rose-700 rounded-lg border border-rose-200">
+                                    <X className="w-4 h-4" />
+                                </div>
+                            </div>
+                            <div className="flex items-baseline justify-between">
+                                <h3 className="text-2xl font-bold text-[#0F172A] tabular-nums tracking-tight">
+                                    {loading ? '—' : canceladasCount}
+                                </h3>
+                                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 tabular-nums">
+                                    {totalReservas > 0 ? `${Math.round((canceladasCount / totalReservas) * 100)}%` : '0%'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* FILA DEL CALENDARIO + LISTADO */}
+                    <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                        
+                        {/* CALENDARIO */}
+                        <div className="xl:col-span-8 bg-white p-5 sm:p-6 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col">
+                            <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#E2E8F0]">
+                                <div>
+                                    <h2 className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
+                                        <CalendarDays className="w-4 h-4 text-[#2563EB]" />
+                                        <span>Calendario de Citas</span>
+                                    </h2>
+                                    <p className="text-xs text-[#64748B] mt-0.5">
+                                        Haz clic sobre cualquier evento para ver detalles o gestionar su estado.
                                     </p>
                                 </div>
-                            ) : (
-                                reservas.map((r) => (
-                                    <div 
-                                        key={r.id} 
-                                        className="p-4 rounded-xl border border-slate-800/40 bg-slate-950/20 hover:bg-slate-950/40 hover:border-slate-850/80 transition-all flex flex-col justify-between"
-                                    >
-                                        <div>
-                                            <div className="flex items-center justify-between mb-1.5">
-                                                <span className="font-bold text-slate-200 text-sm">{r.nameClient}</span>
-                                                <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                                                    r.estado === 'CONFIRMADA' ? 'bg-emerald-950/50 text-emerald-400 border border-emerald-800/20' :
-                                                    r.estado === 'CANCELADA' ? 'bg-red-950/50 text-red-400 border border-red-800/20' :
-                                                    'bg-amber-950/50 text-amber-400 border border-amber-800/20'
-                                                }`}>
-                                                    {r.estado}
-                                                </span>
-                                            </div>
-                                            
-                                            <div className="space-y-1 text-xs text-slate-400">
-                                                <div className="flex items-center gap-1.5">
-                                                    <Briefcase className="w-3.5 h-3.5 text-slate-500" />
-                                                    <span>{r.service}</span>
-                                                </div>
-                                                <div className="flex items-center gap-1.5">
-                                                    <Clock className="w-3.5 h-3.5 text-slate-500" />
-                                                    <span className="text-[11px] leading-tight">
-                                                        {new Date(r.startDate).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
-                                                    </span>
-                                                </div>
-                                                {r.estado === 'CANCELADA' && r.motivoCancelacion && (
-                                                    <div className="text-[10px] text-red-400 font-semibold italic mt-1.5 border-t border-slate-800/20 pt-1">
-                                                        Motivo: "{r.motivoCancelacion}"
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
+                            </div>
 
-                                        <div className="flex justify-end mt-3 border-t border-slate-800/60 pt-2">
-                                            <button 
-                                                onClick={() => handleDelete(r.id!)}
-                                                className="text-slate-500 hover:text-red-400 p-1 hover:bg-red-500/10 rounded-lg transition-colors"
-                                                title="Eliminar cita"
-                                            >
-                                                <Trash2 className="w-4 h-4" />
-                                            </button>
-                                        </div>
-                                    </div>
-                                ))
+                            {loading && reservas.length === 0 ? (
+                                <div className="flex-1 flex flex-col items-center justify-center py-24 space-y-3">
+                                    <Loader2 className="w-8 h-8 text-[#2563EB] animate-spin" />
+                                    <p className="text-[#64748B] text-sm font-medium">Cargando tus citas del mes...</p>
+                                </div>
+                            ) : (
+                                <div className="flex-1">
+                                    <CalendarView
+                                        events={eventos}
+                                        onSelectEvent={(event) => setEventoSeleccionado(event)}
+                                    />
+                                </div>
                             )}
                         </div>
+
+                        {/* PANEL DE RESERVAS LATERAL */}
+                        <div className="xl:col-span-4 bg-white p-5 sm:p-6 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col h-[690px]">
+                            <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#E2E8F0]">
+                                <h2 className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
+                                    <ListFilter className="w-4 h-4 text-[#64748B]" />
+                                    <span>Listado de Citas</span>
+                                </h2>
+                                <span className="text-xs font-medium text-[#64748B] bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-0.5 rounded-full tabular-nums">
+                                    {reservas.length}
+                                </span>
+                            </div>
+                            
+                            <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
+                                {loading && reservas.length === 0 ? (
+                                    Array.from({ length: 4 }).map((_, i) => (
+                                        <div key={i} className="border border-[#E2E8F0] p-4 rounded-lg space-y-2.5 animate-pulse bg-white">
+                                            <div className="h-4 bg-slate-100 rounded w-2/3"></div>
+                                            <div className="h-3 bg-slate-100 rounded w-1/2"></div>
+                                            <div className="h-3 bg-slate-100 rounded w-1/3"></div>
+                                        </div>
+                                    ))
+                                ) : reservas.length === 0 ? (
+                                    <div className="h-full flex flex-col items-center justify-center text-center p-6">
+                                        <div className="w-12 h-12 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center text-[#64748B] mb-3">
+                                            <CalendarIcon className="w-5 h-5" />
+                                        </div>
+                                        <h4 className="text-sm font-semibold text-[#0F172A]">Sin reservas registradas</h4>
+                                        <p className="text-xs text-[#64748B] mt-1 max-w-[200px]">
+                                            Comienza creando una nueva cita con el botón "Nueva Reserva".
+                                        </p>
+                                    </div>
+                                ) : (
+                                    reservas.map((r) => (
+                                        <div 
+                                            key={r.id} 
+                                            className="p-3.5 rounded-lg border border-[#E2E8F0] bg-white hover:border-slate-300 transition-colors flex flex-col justify-between gap-2.5"
+                                        >
+                                            <div>
+                                                <div className="flex items-start justify-between gap-2 mb-1.5">
+                                                    <span className="font-semibold text-[#0F172A] text-sm leading-snug">
+                                                        {r.nameClient}
+                                                    </span>
+                                                    <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full shrink-0 ${getStatusBadgeClasses(r.estado)}`}>
+                                                        {r.estado}
+                                                    </span>
+                                                </div>
+                                                
+                                                <div className="space-y-1 text-xs text-[#64748B]">
+                                                    <div className="flex items-center gap-1.5">
+                                                        <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                                        <span className="truncate">{r.service}</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-1.5 tabular-nums">
+                                                        <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                                        <span>
+                                                            {new Date(r.startDate).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
+                                                        </span>
+                                                    </div>
+                                                    {r.estado === 'CANCELADA' && r.motivoCancelacion && (
+                                                        <div className="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-2.5 py-1.5 mt-2">
+                                                            <span className="font-medium">Motivo:</span> "{r.motivoCancelacion}"
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            <div className="flex items-center justify-end border-t border-slate-100 pt-2">
+                                                <button 
+                                                    onClick={() => handleDelete(r.id!)}
+                                                    className="inline-flex items-center gap-1 text-xs font-medium text-[#64748B] hover:text-rose-700 px-2 py-1 hover:bg-rose-50 rounded-md transition-colors"
+                                                    title="Eliminar cita"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                    <span>Eliminar</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </main>
+                </main>
+            </div>
 
             {/* 4. MODAL DE CREACIÓN DE RESERVAS */}
             {isCreateModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fade-in">
-                    
-                    {/* Modal Card */}
-                    <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden transform transition-all animate-scale-up">
-                        <div className="bg-slate-950/40 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
-                            <h3 className="font-bold text-slate-100 flex items-center gap-2">
-                                <CalendarDays className="w-5 h-5 text-indigo-400" />
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px] animate-fade-in">
+                    <div className="w-full max-w-lg bg-white border border-[#E2E8F0] rounded-xl shadow-lg overflow-hidden animate-scale-up">
+                        <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+                            <h3 className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
+                                <CalendarDays className="w-4 h-4 text-[#2563EB]" />
                                 <span>Crear Nueva Reserva</span>
                             </h3>
                             <button 
                                 onClick={() => setIsCreateModalOpen(false)}
-                                className="text-slate-400 hover:text-slate-200 hover:bg-slate-800 p-1.5 rounded-lg transition-colors"
+                                className="text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 p-1.5 rounded-lg transition-colors"
                             >
-                                <X className="w-5 h-5" />
+                                <X className="w-4 h-4" />
                             </button>
                         </div>
 
                         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                            
-                            <div className="space-y-1">
-                                <label className="text-xs font-bold text-slate-450 uppercase tracking-wider block">
+                            <div className="space-y-1.5">
+                                <label className="text-xs font-medium text-[#0F172A] block">
                                     Nombre del Cliente
                                 </label>
                                 <div className="relative">
                                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <User className="w-4 h-4 text-slate-500" />
+                                        <User className="w-4 h-4 text-[#64748B]" />
                                     </div>
                                     <input
                                         required
@@ -446,18 +579,18 @@ function App() {
                                         value={form.nameClient}
                                         onChange={handleChange}
                                         placeholder="Ej. Juan Pérez"
-                                        className="block w-full pl-9 pr-3 py-2.5 bg-slate-950/40 border border-slate-850 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-100 transition-all placeholder-slate-650"
+                                        className="block w-full pl-9 pr-3 py-2 bg-white border border-[#E2E8F0] rounded-lg text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-[#2563EB] transition-colors"
                                     />
                                 </div>
                             </div>
 
-                            <div className="space-y-1">
-                                <label className="text-xs font-bold text-slate-455 uppercase tracking-wider block">
+                            <div className="space-y-1.5">
+                                <label className="text-xs font-medium text-[#0F172A] block">
                                     Servicio
                                 </label>
                                 <div className="relative">
                                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <Briefcase className="w-4 h-4 text-slate-500" />
+                                        <Briefcase className="w-4 h-4 text-[#64748B]" />
                                     </div>
                                     <input
                                         required
@@ -465,15 +598,15 @@ function App() {
                                         type="text"
                                         value={form.service}
                                         onChange={handleChange}
-                                        placeholder="Ej. Consulta Médica, Corte de Pelo..."
-                                        className="block w-full pl-9 pr-3 py-2.5 bg-slate-950/40 border border-slate-855 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-100 transition-all placeholder-slate-655"
+                                        placeholder="Ej. Consulta Médica, Asesoría..."
+                                        className="block w-full pl-9 pr-3 py-2 bg-white border border-[#E2E8F0] rounded-lg text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-[#2563EB] transition-colors"
                                     />
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div className="space-y-1">
-                                    <label className="text-xs font-bold text-slate-450 uppercase tracking-wider block">
+                                <div className="space-y-1.5">
+                                    <label className="text-xs font-medium text-[#0F172A] block">
                                         Fecha de Inicio
                                     </label>
                                     <input
@@ -482,12 +615,12 @@ function App() {
                                         type="datetime-local"
                                         value={form.startDate}
                                         onChange={handleChange}
-                                        className="block w-full px-3 py-2.5 bg-slate-950/40 border border-slate-850 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-100 transition-all"
+                                        className="block w-full px-3 py-2 bg-white border border-[#E2E8F0] rounded-lg text-sm text-[#0F172A] tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-[#2563EB] transition-colors"
                                     />
                                 </div>
 
-                                <div className="space-y-1">
-                                    <label className="text-xs font-bold text-slate-450 uppercase tracking-wider block">
+                                <div className="space-y-1.5">
+                                    <label className="text-xs font-medium text-[#0F172A] block">
                                         Fecha de Fin
                                     </label>
                                     <input
@@ -496,23 +629,23 @@ function App() {
                                         type="datetime-local"
                                         value={form.endDate}
                                         onChange={handleChange}
-                                        className="block w-full px-3 py-2.5 bg-slate-950/40 border border-slate-850 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-100 transition-all"
+                                        className="block w-full px-3 py-2 bg-white border border-[#E2E8F0] rounded-lg text-sm text-[#0F172A] tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-[#2563EB] transition-colors"
                                     />
                                 </div>
                             </div>
 
-                            <div className="flex gap-2.5 justify-end pt-4 border-t border-slate-800">
+                            <div className="flex gap-2.5 justify-end pt-4 border-t border-[#E2E8F0]">
                                 <button
                                     type="button"
                                     onClick={() => setIsCreateModalOpen(false)}
-                                    className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-sm font-semibold transition-colors"
+                                    className="px-4 py-2 bg-white hover:bg-slate-50 text-[#0F172A] border border-[#E2E8F0] rounded-lg text-sm font-medium transition-colors"
                                 >
                                     Cancelar
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={submitting}
-                                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white rounded-xl text-sm font-bold shadow-md transition-all"
+                                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#2563EB] hover:bg-blue-700 text-white rounded-lg text-sm font-medium shadow-xs disabled:opacity-50 transition-colors"
                                 >
                                     {submitting ? (
                                         <>
@@ -531,64 +664,61 @@ function App() {
 
             {/* 5. MODAL DE GESTIÓN DE EVENTOS SELECCIONADOS */}
             {eventoSeleccionado && !isCancelModalOpen && !isDeleteModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-955/80 backdrop-blur-sm animate-fade-in">
-                    
-                    <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden transform transition-all animate-scale-up">
-                        <div className="bg-slate-950/40 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
-                            <h3 className="font-bold text-slate-100">Detalles de la Cita</h3>
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px] animate-fade-in">
+                    <div className="w-full max-w-md bg-white border border-[#E2E8F0] rounded-xl shadow-lg overflow-hidden animate-scale-up">
+                        <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+                            <h3 className="text-base font-semibold text-[#0F172A]">Detalles de la Cita</h3>
                             <button 
                                 onClick={() => setEventoSeleccionado(null)}
-                                className="text-slate-400 hover:text-slate-200 hover:bg-slate-800 p-1.5 rounded-lg transition-colors"
+                                className="text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 p-1.5 rounded-lg transition-colors"
                             >
-                                <X className="w-5 h-5" />
+                                <X className="w-4 h-4" />
                             </button>
                         </div>
 
                         <div className="p-6 space-y-4">
-                            <div className="space-y-3">
+                            <div className="space-y-4">
                                 <div>
-                                    <p className="text-[10px] font-bold text-slate-450 uppercase tracking-wider">Cliente - Servicio</p>
-                                    <h4 className="text-lg font-black text-slate-100">{eventoSeleccionado.title}</h4>
+                                    <p className="text-xs font-medium text-[#64748B]">Cliente y Servicio</p>
+                                    <h4 className="text-base font-semibold text-[#0F172A] mt-0.5">{eventoSeleccionado.title}</h4>
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-2 gap-4 p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
                                     <div>
-                                        <p className="text-[10px] font-bold text-slate-450 uppercase tracking-wider">Inicio</p>
-                                        <p className="text-xs font-semibold text-slate-300">
+                                        <p className="text-xs font-medium text-[#64748B]">Inicio</p>
+                                        <p className="text-xs font-semibold text-[#0F172A] mt-0.5 tabular-nums">
                                             {new Date(eventoSeleccionado.start).toLocaleString()}
                                         </p>
                                     </div>
                                     <div>
-                                        <p className="text-[10px] font-bold text-slate-450 uppercase tracking-wider">Fin</p>
-                                        <p className="text-xs font-semibold text-slate-300">
+                                        <p className="text-xs font-medium text-[#64748B]">Fin</p>
+                                        <p className="text-xs font-semibold text-[#0F172A] mt-0.5 tabular-nums">
                                             {new Date(eventoSeleccionado.end).toLocaleString()}
                                         </p>
                                     </div>
                                 </div>
 
                                 <div>
-                                    <p className="text-[10px] font-bold text-slate-450 uppercase tracking-wider">Estado Actual</p>
-                                    <span className={`inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mt-1 ${
-                                        eventoSeleccionado.estado === 'CONFIRMADA' ? 'bg-emerald-950/50 text-emerald-450 border border-emerald-800/20' :
-                                        eventoSeleccionado.estado === 'CANCELADA' ? 'bg-red-950/50 text-red-450 border border-red-800/20' :
-                                        'bg-amber-950/50 text-amber-450 border border-amber-800/20'
-                                    }`}>
+                                    <p className="text-xs font-medium text-[#64748B]">Estado Actual</p>
+                                    <span className={`inline-block text-xs font-medium px-2.5 py-0.5 rounded-full mt-1.5 ${getStatusBadgeClasses(eventoSeleccionado.estado)}`}>
                                         {eventoSeleccionado.estado}
                                     </span>
                                     {eventoSeleccionado.estado === 'CANCELADA' && eventoSeleccionado.motivoCancelacion && (
-                                        <div className="mt-2.5 p-3 rounded-xl bg-red-950/20 border border-red-900/30 text-red-350 text-xs leading-relaxed">
-                                            <span className="font-bold block uppercase tracking-wider text-[9px] text-red-450 mb-0.5">Motivo de Cancelación</span>
+                                        <div className="mt-3 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs leading-relaxed">
+                                            <span className="font-semibold block text-[11px] text-rose-700 mb-0.5">
+                                                Motivo de Cancelación
+                                            </span>
                                             "{eventoSeleccionado.motivoCancelacion}"
                                         </div>
                                     )}
                                 </div>
                             </div>
 
-                            <div className="flex flex-wrap gap-2 pt-4 border-t border-slate-800">
+                            <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-[#E2E8F0]">
                                 {userRole === 'ADMIN' && eventoSeleccionado.estado !== 'CONFIRMADA' && (
                                     <button
                                         onClick={handleConfirmar}
-                                        className="inline-flex items-center gap-1 px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-colors shadow-sm"
+                                        className="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium transition-colors shadow-xs"
                                     >
                                         <Check className="w-3.5 h-3.5" />
                                         Confirmar
@@ -598,7 +728,7 @@ function App() {
                                 {userRole === 'ADMIN' && eventoSeleccionado.estado !== 'CANCELADA' && (
                                     <button
                                         onClick={handleCancelar}
-                                        className="inline-flex items-center gap-1 px-3 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition-colors shadow-sm"
+                                        className="inline-flex items-center gap-1.5 px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg text-xs font-medium transition-colors"
                                     >
                                         <X className="w-3.5 h-3.5" />
                                         Cancelar Cita
@@ -607,7 +737,7 @@ function App() {
 
                                 <button
                                     onClick={() => handleDelete(eventoSeleccionado.id)}
-                                    className="inline-flex items-center gap-1 px-3 py-2 bg-red-950/50 hover:bg-red-900/20 text-red-400 rounded-xl text-xs font-bold transition-colors shadow-sm ml-auto border border-red-900/25"
+                                    className="inline-flex items-center gap-1.5 px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-medium transition-colors ml-auto"
                                 >
                                     <Trash2 className="w-3.5 h-3.5" />
                                     Eliminar
@@ -620,48 +750,48 @@ function App() {
 
             {/* 6. MODAL DE MOTIVO DE CANCELACIÓN (CUSTOM REACT MODAL) */}
             {isCancelModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm animate-fade-in">
-                    <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden transform transition-all animate-scale-up">
-                        <div className="bg-slate-950/40 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
-                            <h3 className="font-bold text-slate-100 flex items-center gap-2">
-                                <AlertCircle className="w-5 h-5 text-amber-500" />
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px] animate-fade-in">
+                    <div className="w-full max-w-md bg-white border border-[#E2E8F0] rounded-xl shadow-lg overflow-hidden animate-scale-up">
+                        <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+                            <h3 className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
+                                <AlertCircle className="w-4 h-4 text-amber-600" />
                                 <span>Cancelar Cita</span>
                             </h3>
                             <button 
                                 onClick={() => setIsCancelModalOpen(false)}
-                                className="text-slate-400 hover:text-slate-200 hover:bg-slate-800 p-1.5 rounded-lg transition-colors"
+                                className="text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 p-1.5 rounded-lg transition-colors"
                             >
-                                <X className="w-5 h-5" />
+                                <X className="w-4 h-4" />
                             </button>
                         </div>
 
                         <div className="p-6 space-y-4">
-                            <p className="text-sm text-slate-400">
+                            <p className="text-sm text-[#64748B]">
                                 Por favor, ingresa el motivo por el cual cancelas esta cita. Esta nota se le mostrará al cliente.
                             </p>
                             
-                            <div className="space-y-1">
-                                <label className="text-xs font-bold text-slate-450 uppercase tracking-wider block">
+                            <div className="space-y-1.5">
+                                <label className="text-xs font-medium text-[#0F172A] block">
                                     Motivo de Cancelación
                                 </label>
                                 <textarea
                                     value={motivoCancelacionText}
                                     onChange={(e) => setMotivoCancelacionText(e.target.value)}
                                     placeholder="Ej. No estaré disponible en ese horario / Mantenimiento de equipo..."
-                                    className="block w-full px-3 py-2.5 bg-slate-950/40 border border-slate-850 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-100 h-28 resize-none placeholder-slate-650"
+                                    className="block w-full px-3 py-2 bg-white border border-[#E2E8F0] rounded-lg text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-[#2563EB] h-28 resize-none transition-colors"
                                 />
                             </div>
 
-                            <div className="flex gap-2.5 justify-end pt-4 border-t border-slate-800">
+                            <div className="flex gap-2.5 justify-end pt-4 border-t border-[#E2E8F0]">
                                 <button
                                     onClick={() => setIsCancelModalOpen(false)}
-                                    className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-sm font-semibold transition-colors"
+                                    className="px-4 py-2 bg-white hover:bg-slate-50 text-[#0F172A] border border-[#E2E8F0] rounded-lg text-sm font-medium transition-colors"
                                 >
                                     Atrás
                                 </button>
                                 <button
                                     onClick={handleConfirmarCancelacion}
-                                    className="px-4 py-2 bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-500 hover:to-red-500 text-white rounded-xl text-sm font-bold shadow-md transition-all"
+                                    className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-sm font-medium shadow-xs transition-colors"
                                 >
                                     Confirmar Cancelación
                                 </button>
@@ -673,38 +803,38 @@ function App() {
 
             {/* 7. MODAL DE CONFIRMACIÓN DE ELIMINACIÓN (CUSTOM REACT MODAL) */}
             {isDeleteModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm animate-fade-in">
-                    <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden transform transition-all animate-scale-up">
-                        <div className="bg-slate-950/40 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
-                            <h3 className="font-bold text-slate-100 flex items-center gap-2">
-                                <Trash2 className="w-5 h-5 text-red-500" />
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px] animate-fade-in">
+                    <div className="w-full max-w-md bg-white border border-[#E2E8F0] rounded-xl shadow-lg overflow-hidden animate-scale-up">
+                        <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+                            <h3 className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
+                                <Trash2 className="w-4 h-4 text-rose-600" />
                                 <span>Eliminar Reserva</span>
                             </h3>
                             <button 
                                 onClick={handleCancelarEliminacion}
-                                className="text-slate-400 hover:text-slate-200 hover:bg-slate-800 p-1.5 rounded-lg transition-colors"
+                                className="text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 p-1.5 rounded-lg transition-colors"
                             >
-                                <X className="w-5 h-5" />
+                                <X className="w-4 h-4" />
                             </button>
                         </div>
 
                         <div className="p-6 space-y-4">
-                            <p className="text-sm text-slate-400">
+                            <p className="text-sm text-[#64748B]">
                                 ¿Estás seguro de que deseas eliminar esta reserva? Esta acción no se puede deshacer y liberará el horario seleccionado.
                             </p>
 
-                            <div className="flex gap-2.5 justify-end pt-4 border-t border-slate-800">
+                            <div className="flex gap-2.5 justify-end pt-4 border-t border-[#E2E8F0]">
                                 <button
                                     type="button"
                                     onClick={handleCancelarEliminacion}
-                                    className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-sm font-semibold transition-colors"
+                                    className="px-4 py-2 bg-white hover:bg-slate-50 text-[#0F172A] border border-[#E2E8F0] rounded-lg text-sm font-medium transition-colors"
                                 >
                                     Cancelar
                                 </button>
                                 <button
                                     type="button"
                                     onClick={handleConfirmarEliminacion}
-                                    className="px-4 py-2 bg-gradient-to-r from-red-650 to-red-500 hover:from-red-500 hover:to-red-400 text-white rounded-xl text-sm font-bold shadow-md transition-all"
+                                    className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-sm font-medium shadow-xs transition-colors"
                                 >
                                     Confirmar Eliminación
                                 </button>
